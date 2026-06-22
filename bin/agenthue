@@ -1,0 +1,37 @@
+#!/usr/bin/env zsh
+set -u
+
+AGENTHUE_ROOT="${0:A:h:h}"
+
+source "$AGENTHUE_ROOT/lib/agenthue/config.zsh"
+source "$AGENTHUE_ROOT/lib/agenthue/agents.zsh"
+source "$AGENTHUE_ROOT/lib/agenthue/terminal.zsh"
+source "$AGENTHUE_ROOT/lib/agenthue/adapters/iterm2.zsh"
+source "$AGENTHUE_ROOT/lib/agenthue/adapters/ghostty.zsh"
+source "$AGENTHUE_ROOT/lib/agenthue/adapters/terminal_app.zsh"
+source "$AGENTHUE_ROOT/lib/agenthue/adapters/unknown.zsh"
+source "$AGENTHUE_ROOT/lib/agenthue/run.zsh"
+source "$AGENTHUE_ROOT/lib/agenthue/doctor.zsh" 2>/dev/null || true
+
+agenthue_config_load
+
+subcommand="${1:-}"
+case "$subcommand" in
+  run)
+    shift
+    agenthue_run "$@"
+    ;;
+  doctor)
+    if (( $+functions[agenthue_doctor] )); then
+      agenthue_doctor
+    else
+      print -r -- "agenthue doctor: not implemented"
+      exit 0
+    fi
+    ;;
+  *)
+    print -u2 -r -- "usage: agenthue run <agent> [args...]"
+    print -u2 -r -- "       agenthue doctor"
+    exit 64
+    ;;
+esac
